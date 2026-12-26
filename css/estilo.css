@@ -1,0 +1,52 @@
+/* Jurassic Staff 16-bit: página de PC e página de celular */
+:root { --fundo: #07090f; --plastico: #17191f; --plastico2: #22252e; --linha: #343947; --texto: #c9cedb; --ouro: #ffac34; --verm: #ce1f1f; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--fundo); color: var(--texto); overflow: hidden; font: 14px/1.4 "Trebuchet MS", "Segoe UI", system-ui, sans-serif; }
+canvas { display: block; image-rendering: pixelated; image-rendering: crisp-edges; image-rendering: pixelated; }
+[hidden] { display: none !important; }
+#tela { position: relative; display: grid; place-items: center; overflow: hidden; background: #000; }
+#tela.crt::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(180deg, rgba(0, 0, 0, .34) 0 calc(var(--px, 3px) * .38), transparent calc(var(--px, 3px) * .5) calc(var(--px, 3px) * .88), rgba(0, 0, 0, .34) var(--px, 3px)), radial-gradient(ellipse at center, transparent 62%, rgba(0, 0, 0, .55) 100%); }
+#tela.crt canvas { filter: saturate(1.12) contrast(1.05) brightness(1.12); }
+
+/* PC */
+body.pc { display: grid; grid-template-rows: 1fr auto; }
+body.pc #tela { width: 100vw; height: 100%; min-height: 0; }
+body.pc footer { display: flex; justify-content: center; align-items: center; gap: 22px; flex-wrap: wrap; padding: 7px 16px; background: var(--plastico); border-top: 1px solid var(--linha); font-size: 12.5px; }
+body.pc footer kbd { font: 700 11px/1 "Segoe UI", system-ui, sans-serif; color: #fff; background: var(--plastico2); border: 1px solid var(--linha); border-bottom-width: 2px; border-radius: 4px; padding: 3px 6px; margin-right: 5px; }
+body.pc footer button { font: inherit; color: var(--ouro); background: none; border: 1px solid var(--linha); border-radius: 4px; padding: 3px 10px; cursor: pointer; }
+body.pc footer button:hover { border-color: var(--ouro); } body.pc footer button:focus-visible { outline: 2px solid var(--ouro); outline-offset: 2px; }
+:fullscreen footer { display: none !important; } @media (max-height: 520px) { body.pc footer { display: none; } }
+
+/* celular: o jogo em cima e o controle embaixo (em pé) ou dos lados (deitado) */
+body.cel { position: fixed; inset: 0; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; --b: 72px; }
+body.cel[data-botao="0"] { --b: 60px; } body.cel[data-botao="2"] { --b: 84px; }
+#dir, #letras, #start, #bAB, #cheia { touch-action: none; }
+#dir { position: absolute; width: calc(var(--b) * 2.35); height: calc(var(--b) * 2.35); border-radius: 50%; }
+#dir::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle, rgba(18, 20, 27, .85) 60%, rgba(40, 44, 56, .85) 61% 100%); }
+#dir svg { position: absolute; inset: 9%; width: 82%; height: 82%; } #dir .braco { fill: #0b0c11; stroke: #474d5e; stroke-width: 1.5; } #dir .seta { fill: #6d748a; }
+#dir[data-v*="c"] .sc, #dir[data-v*="b"] .sb, #dir[data-v*="e"] .se, #dir[data-v*="d"] .sd { fill: var(--ouro); }
+#letras { position: absolute; width: calc(var(--b) * 3.05); height: calc(var(--b) * 2.2); }
+.bt { position: absolute; width: var(--b); height: var(--b); border-radius: 50%; display: grid; place-items: center; font: 800 calc(var(--b) * .36)/1 "Trebuchet MS", system-ui, sans-serif; color: #e9ecf5; background: radial-gradient(circle at 38% 30%, #3b404f, #14161d 70%); border: 2px solid #4a5063; box-shadow: 0 3px 0 #000; pointer-events: none; }
+.bt.on { background: radial-gradient(circle at 50% 45%, #ffac34, #ac5700); color: #1a0d00; border-color: #ffcf8a; transform: translateY(2px); box-shadow: 0 1px 0 #000; }
+#bA { left: 0; bottom: 0; } #bB { left: calc(var(--b) * 1.02); bottom: calc(var(--b) * .52); } #bC { left: calc(var(--b) * 2.05); bottom: calc(var(--b) * 1.04); }
+body.cel :is(#start, #bAB, #cheia) { position: absolute; font: 700 11px/1 "Trebuchet MS", system-ui, sans-serif; letter-spacing: .06em; color: #cdd3e2; background: #1b1e27; border: 1.5px solid #4a5063; border-radius: 999px; min-height: 36px; padding: 0 16px; }
+#bAB { color: #ffd2a0; border-color: #a35a12; }
+
+@media (orientation: portrait) {
+  body.cel { background: #14161d; }
+  body.cel #tela { position: absolute; left: 0; right: 0; top: env(safe-area-inset-top, 0px); height: min(70vw, 48dvh); border-bottom: 3px solid #343947; }
+  body.cel #controle { position: absolute; left: 0; right: 0; bottom: 0; top: calc(min(70vw, 48dvh) + env(safe-area-inset-top, 0px)); }
+  body.cel { --b: min(72px, 19vw); } body.cel[data-botao="0"] { --b: min(60px, 16.5vw); } body.cel[data-botao="2"] { --b: min(80px, 20.5vw); }
+  body.cel #controle::before { content: ""; position: absolute; left: 50%; top: 60px; width: min(46vw, 24dvh); aspect-ratio: 184 / 126; transform: translateX(-50%); background: url(../img/tela/logo.png) center / contain no-repeat; image-rendering: pixelated; }
+  body.cel #dir { left: 3vw; bottom: calc(15% + env(safe-area-inset-bottom, 0px)); width: calc(var(--b) * 2.1); height: calc(var(--b) * 2.1); } body.cel #letras { right: 1.5vw; bottom: calc(15% + env(safe-area-inset-bottom, 0px)); width: calc(var(--b) * 2.75); }
+  body.cel #bB { left: calc(var(--b) * .87); } body.cel #bC { left: calc(var(--b) * 1.74); }
+  body.cel #start { left: 50%; transform: translateX(-50%); top: 14px; } body.cel #bAB { right: 14px; top: 14px; } body.cel #cheia { left: 14px; top: 14px; }
+}
+@media (orientation: landscape) {
+  body.cel #tela { position: absolute; inset: 0; }
+  body.cel { --b: min(72px, 19dvh); } body.cel[data-botao="0"] { --b: min(60px, 16dvh); } body.cel[data-botao="2"] { --b: min(86px, 23dvh); }
+  body.cel #controle { position: absolute; inset: 0; pointer-events: none; } body.cel #controle > * { pointer-events: auto; opacity: .8; }
+  body.cel #dir { left: calc(8px + env(safe-area-inset-left, 0px)); bottom: calc(8px + env(safe-area-inset-bottom, 0px)); } body.cel #letras { right: calc(8px + env(safe-area-inset-right, 0px)); bottom: calc(6px + env(safe-area-inset-bottom, 0px)); }
+  body.cel #start { left: 50%; transform: translateX(-50%); top: 5px; opacity: .62; min-height: 30px; } body.cel #bAB { right: calc(12px + env(safe-area-inset-right, 0px)); top: 34%; } body.cel #cheia { right: calc(8px + env(safe-area-inset-right, 0px)); top: 6px; min-height: 32px; padding: 0 12px; opacity: .62; }
+  body.cel:not([data-tela="jogo"]) #controle > *:not(#cheia) { opacity: .28; }
+}
