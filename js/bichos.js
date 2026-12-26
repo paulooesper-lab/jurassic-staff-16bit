@@ -138,17 +138,25 @@ class Libelula extends Bicho {
   desenhar(c) { this.ponto("gali", this.dorme || this.tonto ? 7 : [4, 5, 6, 5][(this.t >> 1) & 3], c, null, { esc: .55 }); }
 }
 
-class Croco extends Bicho { // salta da água quando alguém passa por cima
-  constructor(x, y) { super(x, y, 14, 60, 99); this.y0 = y + 10; this.semFlash = true; this.invulneravel = true; this.t = Math.random() * 60 | 0; }
+const BOCA_V = [128, 122]; // onde fica a boca em cada quadro do deinosuchus em pé
+class Croco extends Bicho { // fica escondido no fundo da poça e sobe de surpresa, de boca aberta, entre os dois parassaurolofos
+  constructor(x, y) { super(x, y, 14, 60, 99); this.y0 = y + 10; this.semFlash = true; this.invulneravel = true; this.y = this.fundo; this.est = "fundo"; this.naFrente = true; }
+  get fundo() { return this.y0 + 190; }
   passo() {
-    this.t++; const j = J.jog; if (this.est === "salta") { this.vy += .2; this.y += this.vy; if (this.toca(22, this.t < 17 ? 4 : -6, -70) && this.t < 50) j.ferir(24, this.x, true); if (this.t === 16) Som.fx("morde"); if (this.y > this.y0 + 12 && this.vy > 0) { this.est = "ronda"; this.t = 0; this.y = this.y0; Som.fx("splash"); J.fx(13, this.x, this.y0 - 4); } return; }
-    this.x += this.dir * .5; if (Math.abs(this.x - this.ini) > 34) this.dir = -Math.sign(this.x - this.ini); if (this.t > 70 && Math.abs(j.x - this.x) < 60 && j.y < this.y0 + 6 && j.y > this.y0 - 130) { if (!this.av) { this.av = 26; J.fx(12, this.x, this.y0 - 4); } if (--this.av <= 0) { this.est = "salta"; this.t = 0; this.vy = -5.8; this.av = 0; Som.fx("splash"); Som.fx("deino", .6); J.fx(13, this.x, this.y0 - 4); this.dir = Math.sign(j.x - this.x) || 1; } }
+    this.t++; const j = J.jog, sup = this.y0 - 4;
+    if (this.est === "fundo") { if (this.t > (this.visto ? 110 : 10) && Math.abs(j.x - this.x) < (this.visto ? 62 : 100) && j.y < this.y0 + 6 && j.y > this.y0 - 130 && j.est !== "morto") { this.est = "sobe"; this.t = 0; this.dir = Math.sign(j.x - this.x) || 1; } return; } // na primeira vez sai um pouco antes: susto na frente de quem vem, não em cima
+    if (this.est === "sobe") { // aviso curto: bolhas, a água treme e o vulto vem crescendo do fundo
+      const k = this.t / 36; this.y = this.fundo + (this.y0 + 8 - this.fundo) * k * k; if (this.t % 3 === 0) Fauna.bolha(this.x + sorte(-24, 24), this.y0 + sorte(24, 62)); if (this.t % 9 === 1) J.fx(12, this.x + sorte(-20, 20), sup); if (this.t % 12 === 0) J.trem(2); if (this.t < 36) return;
+      this.est = "salta"; this.t = 0; this.vy = -6; Som.fx("splash"); Som.fx("deino", .6); for (const d of [-26, 0, 26]) J.fx(13, this.x + d, sup); J.trem(this.visto ? 4 : 8); Ctl.vibra(this.visto ? 40 : 120); this.visto = true; return;
+    }
+    this.vy += .2; this.y += this.vy; if (this.est === "desce") { if (this.y >= this.fundo) { this.y = this.fundo; this.est = "fundo"; this.t = 0; } return; }
+    if (this.toca(22, this.t < 23 ? 4 : -6, -70) && this.t < 50) j.ferir(24, this.x, true); if (this.t === 22) Som.fx("morde"); if (this.y > this.y0 + 12 && this.vy > 0) { this.est = "desce"; this.t = 0; Som.fx("splash"); for (const d of [-18, 18]) J.fx(13, this.x + d, sup); }
   }
-  perigo() { return this.x; }
-  arte(c) { if (this.est === "salta") { const q = this.t < 17 ? 2 : 3; return [q, this.x - c.x - this.dir * (DEINO_BOCA - deinoOx(q)), this.y - c.y + 118, this.dir < 0]; } return [(this.t >> 4) & 1, this.x - c.x, this.y0 - c.y + 40, this.dir < 0]; }
+  perigo() { return this.est === "sobe" || this.est === "salta" ? this.x : null; }
+  arte(c) { const q = this.est === "sobe" || (this.est === "salta" && this.t < 23) ? 0 : 1, f = window.ARTE.spr.deinov[q]; return [q, this.x - c.x - this.dir * (BOCA_V[q] - f[4]), this.y - c.y + f[5] - 2, this.dir < 0]; }
   desenhar(c) { // só aparece dentro da poça
-    const a = J.mapa.aguas.find(q => this.x >= q.x0 * T && this.x <= (q.x1 + 1) * T), k = V.c; k.save(); if (a) { k.beginPath(); k.rect(Math.round(a.x0 * T - c.x), 0, (a.x1 + 1 - a.x0) * T, V.H); k.clip(); } spr("deino", ...this.arte(c)); k.restore(); }
-  nadar(c) { sprAgua("deino", ...this.arte(c)); }
+    if (this.est === "fundo") return; const a = J.mapa.aguas.find(q => this.x >= q.x0 * T && this.x <= (q.x1 + 1) * T), k = V.c; k.save(); if (a) { k.beginPath(); k.rect(Math.round(a.x0 * T - c.x), 0, (a.x1 + 1 - a.x0) * T, V.H); k.clip(); } spr("deinov", ...this.arte(c)); k.restore(); }
+  nadar(c) { if (this.est !== "fundo") sprAgua("deinov", ...this.arte(c)); }
 }
 
 // ------------------------------------------------------------------ bichos mansos: dá para andar em cima

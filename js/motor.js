@@ -11,7 +11,7 @@ async function carregarTudo(prog) {
   const L = []; const s = window.ARTE;
   for (const n in s.spr) L.push([n, n.startsWith("obj_") ? `img/cen/${n}.png` : `img/spr/${n}.png`]);
   for (const n in s.terra) L.push(["terra_" + n, `img/cen/terra_${n}.png`]);
-  for (const n in s.cen) L.push([n, /^(fundo|meio|cenario)/.test(n) ? `img/cen/${n}.png` : `img/tela/${n}.png`]);
+  for (const n in s.cen) L.push([n, /^(fundo|meio|cenario|raio)/.test(n) ? `img/cen/${n}.png` : `img/tela/${n}.png`]);
   L.push(["retratos", "img/tela/retratos.png"]);
   let f = 0; await Promise.all(L.map(([n, a]) => carregar(n, a + "?v=" + (window.VERSAO || 1)).then(() => { f++; prog && prog(f / L.length); })));
 }
@@ -152,7 +152,7 @@ class Cenario {
   objeto(o, cam) { const f = window.ARTE.spr["obj_" + this.t]; if (!f || !f[o.n]) return; const x = o.x * T - cam.x, w = f[o.n][2]; if (x + w < -20 || x - w > V.W + 20) return; if (o.topo) spr("obj_" + this.t, o.n, x, o.y * T - cam.y, o.vira, { topo: true }); else spr("obj_" + this.t, o.n, x, o.y * T - cam.y + 3, o.vira); }
   fundo(cam, t) {
     const c = V.c, m = this.m, fx = (im, v, dy, H) => { if (!im) return; const w = im.width; let x = -((cam.x * v) % w); if (x > 0) x -= w; for (; x < V.W; x += w) c.drawImage(im, Math.round(x), Math.round(dy)); };
-    const mv = Math.max(1, m.h * T - V.H), p = lim(cam.y / mv, 0, 1); fx(IM[this.f1 || "fundo_" + this.t], .22, -p * 32); if (!this.f1) fx(IM["meio_" + this.t], .5, 6 - p * 26);
+    const mv = Math.max(1, m.h * T - V.H), p = lim(cam.y / mv, 0, 1); const n = this.f1 || "fundo_" + this.t, r = J.relamp; fx(IM[n], .22, -p * 32); if (r > 0 && IM["raio_" + n]) { c.globalAlpha = r > 17 ? 1 : r > 14 ? .2 : r > 8 ? .85 : r / 14; fx(IM["raio_" + n], .22, -p * 32); c.globalAlpha = 1; } if (!this.f1) fx(IM["meio_" + this.t], .5, 6 - p * 26);
   }
   fosso(o, cam) { const c = V.c, x = o.x0 * T - cam.x, w = (o.x1 + 1 - o.x0) * T, y = o.y * T - cam.y; if (x > V.W || x + w < 0) return; const dx = cam.x & 3, dy = cam.y & 3; c.save(); c.translate(-dx, -dy); for (let k = 0; y + k * 8 < V.H; k++) { c.fillStyle = k > 9 ? "#05060c" : xadrez(5 + k, "#05060c"); c.fillRect(x + dx, y + k * 8 + dy, w, 8); } c.restore(); }
   atras(cam) { for (const o of this.m.objs) if (o.t === "fosso") this.fosso(o, cam); V.sombra = true; for (const o of this.m.objs) if (o.t === "obj" && !o.frente) this.objeto(o, cam); V.sombra = false; }

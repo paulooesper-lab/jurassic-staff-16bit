@@ -40,16 +40,17 @@ const J = {
     this.ents = this.ents.filter(e => !e.morto); Fauna.passo(); for (const f of this.fxs) { f.t++; f.vy += f.g; f.x += f.vx; f.y += f.vy; } this.fxs = this.fxs.filter(f => f.t < f.vida);
     this.desl = aprox(this.desl, this.croco ? (window.CELULAR ? lim(.42 - 165 / V.W, 0, .18) : .18) : 0, .004); // abre espaço para o deinosuchus caber na tela
     const [tx, ty] = this.alvoCam(), fu = this.mapa.fuga; this.cam.x += (tx - this.cam.x) * (fu ? .3 : .11); const dy = ty - this.cam.y; this.cam.y += dy * (fu ? .16 : j.chao || Math.abs(dy) > 60 ? .12 : .035);
-    if (this.id === "estrada" || this.id === "centro") { if (Math.random() < .004) { this.relamp = 14; setTimeout(() => Som.fx("trovao"), 500); } } if (this.relamp > 0) this.relamp--;
+    if (this.id === "estrada" || this.id === "centro") { if (Math.random() < .004) { this.relamp = this.id === "centro" ? 22 : 14; setTimeout(() => Som.fx("trovao"), 500); } } if (this.relamp > 0) this.relamp--;
     if (this.mortoT && ++this.mortoT > 130) { this.mortoT = 0; this.vidas--; if (j.muni && !fu) { this.muniG = j.muni.slice(); this.muniG[0] = Math.max(12, this.muniG[0]); } Jogo.renascer(); } if (this.fimT && ++this.fimT > this.fimMax) { if (j.muni && !fu && this.camp === "ranger") this.muniG = j.muni.slice(); Jogo.faseFeita(); }
   },
   desenhar() {
     const c = V.c, cam = { x: Math.round(this.cam.x), y: Math.round(this.cam.y) }; if (this.tremor > .5) { cam.x += Math.round(sorte(-1, 1) * this.tremor * .5); cam.y += Math.round(sorte(-1, 1) * this.tremor * .5); } c.fillStyle = "#0a1018"; c.fillRect(0, 0, V.W, V.H);
-    const C = this.cen, m = this.mapa; C.fundo(cam, this.t); if (this.relamp > 0 && this.relamp & 2) { c.fillStyle = xadrez(7, "#cee8ff"); c.fillRect(0, 0, V.W, V.H); }
+    const C = this.cen, m = this.mapa; C.fundo(cam, this.t); if (this.relamp > 0 && this.relamp & 2 && this.id !== "centro") { // ao ar livre o céu inteiro pisca; no Centro, só as janelas (Cenario.fundo)
+      c.fillStyle = xadrez(7, "#cee8ff"); c.fillRect(0, 0, V.W, V.H); }
     if (this.luz > 0) { c.fillStyle = xadrez(this.luz < 60 && this.luz & 8 ? 1 : 4, "#ffeeac"); c.fillRect(0, 0, V.W, V.H); } Fauna.ceu(); C.atras(cam); const atr = e => e instanceof Pescoco || e.longe, vis = e => e === this.rex || e === this.croco || Math.abs(e.x - cam.x - V.W / 2) < V.W / 2 + 200;
     for (const e of this.ents) if (e.longe) e.desenhar(cam); // vem de trás do mato
     if (!m.rio) { C.chao(cam); for (const e of this.ents) if (atr(e) && !e.longe && vis(e)) e.desenhar(cam); } else { this.rioAtras(cam); Fauna.garcas(cam); }
-    for (const e of this.ents) if (!atr(e) && !e.proj && vis(e)) e.desenhar(cam); realce(this.jog, cam); for (const e of this.ents) if (e.proj) e.desenhar(cam);
+    for (const e of this.ents) if (!atr(e) && !e.proj && !e.naFrente && vis(e)) e.desenhar(cam); for (const e of this.ents) if (e.naFrente && vis(e)) e.desenhar(cam); realce(this.jog, cam); for (const e of this.ents) if (e.proj) e.desenhar(cam);
     if (m.rio) this.rioFrente(cam); C.agua(cam, this.t); this.debaixo(cam);
     for (const f of this.fxs) { if (f.z) { txt("Z", f.x - cam.x, f.y - cam.y, "azul", f.t > 20); continue; } spr("fx", f.q, f.x - cam.x, f.y - cam.y, f.vira, { esc: f.esc || (f.t < 3 ? .7 : 1), giro: f.giro, alfa: f.t > f.vida * .7 ? .6 : 1 }); }
     C.frente(cam); if (this.id === "estrada") this.chuva(c); if (this.dicaUsar) this.seta(this.dicaUsar.x - cam.x, this.dicaUsar.y - cam.y - 46); this.hud(); this.cursor(cam);
