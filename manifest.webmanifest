@@ -1,0 +1,11 @@
+{
+  "name": "Jurassic Staff 16-Bit",
+  "short_name": "Staff 16-Bit",
+  "start_url": "celular.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#07090f",
+  "theme_color": "#07090f",
+  "icons": [{ "src": "img/icone.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }]
+}
