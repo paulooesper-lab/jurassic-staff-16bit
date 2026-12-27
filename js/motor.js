@@ -3,6 +3,9 @@
 const V = { W: 400, H: 224, cv: null, c: null, q: 0, escala: 1 };
 const IM = {}; // imagens carregadas
 const lim = (v, a, b) => v < a ? a : v > b ? b : v, sorte = (a, b) => a + Math.random() * (b - a), escolha = a => a[Math.random() * a.length | 0], aprox = (v, a, p) => v < a ? Math.min(a, v + p) : Math.max(a, v - p);
+// tom: a fase inteira muda de paleta (noite, pôr do sol) sem precisar de outra arte
+const TINGIDAS = {}; function tingida(nome, cor) { const id = nome + cor; if (TINGIDAS[id]) return TINGIDAS[id]; const i = IM[nome]; if (!i) return null; const [c, x] = novaTela(i.width, i.height); x.drawImage(i, 0, 0); x.globalCompositeOperation = "multiply"; x.fillStyle = cor; x.fillRect(0, 0, i.width, i.height); x.globalCompositeOperation = "destination-in"; x.drawImage(i, 0, 0); return TINGIDAS[id] = c; }
+const IMT = n => V.tom ? tingida(n, V.tom) : IM[n];
 const novaTela = (w, h) => { const c = document.createElement("canvas"); c.width = Math.max(1, w); c.height = Math.max(1, h); const x = c.getContext("2d", { willReadFrequently: false }); x.imageSmoothingEnabled = false; return [c, x]; };
 
 // ---------------------------------------------------------------- carregar
@@ -44,11 +47,11 @@ const txt = (s, x, y, cor, g, a) => Letra.pôr(T_(s), x, y, cor, g, a);
 
 // ---------------------------------------------------------------- sprites
 const tintas = {};
-function sombra(nome) { const id = nome + "_s"; if (tintas[id]) return tintas[id]; const i = IM[nome]; if (!i) return null; const [c, x] = novaTela(i.width, i.height); x.drawImage(i, 0, 0); x.globalCompositeOperation = "source-atop"; x.fillStyle = "rgba(2,8,28,.34)"; x.fillRect(0, 0, i.width, i.height); return tintas[id] = c; } // enfeites de trás mais escuros que o caminho
+function sombra(nome) { const id = nome + "_s" + (V.tom || ""); if (tintas[id]) return tintas[id]; const i = IMT(nome); if (!i) return null; const [c, x] = novaTela(i.width, i.height); x.drawImage(i, 0, 0); x.globalCompositeOperation = "source-atop"; x.fillStyle = "rgba(2,8,28,.34)"; x.fillRect(0, 0, i.width, i.height); return tintas[id] = c; } // enfeites de trás mais escuros que o caminho
 function tinta(nome, cor) { const id = nome + cor; if (tintas[id]) return tintas[id]; const i = IM[nome]; if (!i) return null; const [c, x] = novaTela(i.width, i.height); x.drawImage(i, 0, 0); x.globalCompositeOperation = "source-in"; x.fillStyle = cor; x.fillRect(0, 0, i.width, i.height); return tintas[id] = c; }
 // x,y = pés. o: {tinta, alfa, giro, topo (y é o topo), esc}
 function spr(nome, q, x, y, vira, o) {
-  const A = window.ARTE.spr[nome], im = V.tinta ? tinta(nome, V.tinta) : V.sombra ? sombra(nome) : o && o.tinta ? tinta(nome, o.tinta) : IM[nome]; if (!A || !im) return; const f = A[q]; if (!f) return;
+  const A = window.ARTE.spr[nome], im = V.tinta ? tinta(nome, V.tinta) : V.sombra ? sombra(nome) : o && o.tinta ? tinta(nome, o.tinta) : IMT(nome); if (!A || !im) return; const f = A[q]; if (!f) return;
   const c = V.c; x = Math.round(x); y = Math.round(y); const oy = o && o.topo ? 0 : f[5];
   if (!vira && !(o && (o.giro || o.alfa != null || o.esc))) { c.drawImage(im, f[0], f[1], f[2], f[3], x - f[4], y - oy, f[2], f[3]); return; }
   c.save(); if (o && o.alfa != null) c.globalAlpha = o.alfa; c.translate(x, y);
@@ -116,19 +119,20 @@ function ajustar() {
 const ruido1 = n => { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); };
 class Cenario {
   constructor(m) {
-    this.m = m; this.t = m.tema; this.ch = []; this.L = 256; this.tr = window.ARTE.terra[this.t]; this.im = IM["terra_" + this.t];
+    this.m = m; this.t = m.tema; this.ch = []; this.L = 256; this.tr = window.ARTE.terra[this.t]; this.im = m.tom ? tingida("terra_" + this.t, m.tom) : IM["terra_" + this.t]; this.f1 = m.f1 || null; this.barco = 0;
     const n = m.w * m.h, d = this.d = new Uint8Array(n).fill(9), f = [];
     for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) if (m.g[m.i(x, y)] !== CHEIO) { d[m.i(x, y)] = 0; f.push(x, y); }
     for (let k = 0; k < f.length; k += 2) { const x = f[k], y = f[k + 1], v = d[m.i(x, y)]; if (v > 6) continue; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (m.em(x + a, y + b) && d[m.i(x + a, y + b)] > v + 1) { d[m.i(x + a, y + b)] = v + 1; f.push(x + a, y + b); } }
-    if (this.im) { const [c, x] = novaTela(this.tr.w, this.tr.h); x.drawImage(this.im, 0, 0); this.pat = c; }
+    const pat = (im, tr) => { if (!im) return null; const [c, x] = novaTela(tr.w, tr.h); x.drawImage(im, 0, 0); return c; }; this.pat = pat(this.im, this.tr);
+    if (m.fora) { const F = m.fora, tr = window.ARTE.terra[F.terra], im = tingida("terra_" + F.terra, F.tom); this.fora = { tr, im, pat: pat(im, tr) }; } // área externa: outro piso, outro fundo
   }
   pedaco(i) {
     if (this.ch[i]) return this.ch[i];
-    const m = this.m, L = this.L, [cv, c] = novaTela(L, m.h * T), x0 = i * L / T, tr = this.tr, cheio = (x, y) => x < 0 || x >= m.w || y >= m.h || (y >= 0 && m.g[m.i(x, y)] === CHEIO), sol = (x, y) => cheio(x, y) || (m.em(x, y) && m.g[m.i(x, y)] === RAMPA);
+    const m = this.m, L = this.L, [cv, c] = novaTela(L, m.h * T), x0 = i * L / T, F = m.fora && x0 >= m.fora.x0 ? this.fora : this, tr = F.tr, cheio = (x, y) => x < 0 || x >= m.w || y >= m.h || (y >= 0 && m.g[m.i(x, y)] === CHEIO), sol = (x, y) => cheio(x, y) || (m.em(x, y) && m.g[m.i(x, y)] === RAMPA);
     // miolo
     c.save(); c.translate(-i * L, 0); c.beginPath();
     for (let y = 0; y < m.h; y++) for (let x = x0; x < x0 + 16 && x < m.w; x++) { const g = m.g[m.i(x, y)]; if (g === CHEIO) c.rect(x * T, y * T, T, T); else if (g === RAMPA) { const k = m.i(x, y); c.moveTo(x * T, (y + 1) * T); c.lineTo(x * T, (y + 1) * T - m.hl[k]); c.lineTo((x + 1) * T, (y + 1) * T - m.hr[k]); c.lineTo((x + 1) * T, (y + 1) * T); c.closePath(); } }
-    c.fillStyle = this.pat ? c.createPattern(this.pat, "repeat") : "#555"; c.fill();
+    c.fillStyle = F.pat ? c.createPattern(F.pat, "repeat") : "#555"; c.fill();
     // sombra por profundidade
     for (let y = 0; y < m.h; y++) for (let x = x0; x < x0 + 16 && x < m.w; x++) { const v = this.d[m.i(x, y)]; if (m.g[m.i(x, y)] === CHEIO && v >= 2) { const s = [0, 0, 4, 8, 12, 16][Math.min(5, v)]; c.fillStyle = xadrez(s, "#05060c"); c.fillRect(x * T, y * T, T, T); } }
     // bordas laterais e de baixo
@@ -142,22 +146,30 @@ class Cenario {
       }
     }
     // faixa de cima (grama, piso, lama...)
-    if (this.im) for (let y = 0; y < m.h; y++) for (let x = Math.max(0, x0 - 0); x < x0 + 16 && x < m.w; x++) {
+    if (F.im) for (let y = 0; y < m.h; y++) for (let x = Math.max(0, x0 - 0); x < x0 + 16 && x < m.w; x++) {
       const k = m.i(x, y), g = m.g[k]; if (!(g === RAMPA || (g === CHEIO && !sol(x, y - 1)))) continue;
       if (g === RAMPA && y > 0 && m.g[k - m.w] === CHEIO) continue;
-      for (let p = 0; p < T; p++) { const wx = x * T + p, s = g === CHEIO ? y * T : Math.round(m.topo(x, y, wx)); c.drawImage(this.im, wx % tr.w, tr.ty, 1, tr.th, wx, s - tr.sobe, 1, tr.th); }
+      for (let p = 0; p < T; p++) { const wx = x * T + p, s = g === CHEIO ? y * T : Math.round(m.topo(x, y, wx)); c.drawImage(F.im, wx % tr.w, tr.ty, 1, tr.th, wx, s - tr.sobe, 1, tr.th); }
     }
     c.restore(); return this.ch[i] = cv;
   }
-  objeto(o, cam) { const f = window.ARTE.spr["obj_" + this.t]; if (!f || !f[o.n]) return; const x = o.x * T - cam.x, w = f[o.n][2]; if (x + w < -20 || x - w > V.W + 20) return; if (o.topo) spr("obj_" + this.t, o.n, x, o.y * T - cam.y, o.vira, { topo: true }); else spr("obj_" + this.t, o.n, x, o.y * T - cam.y + 3, o.vira); }
+  objeto(o, cam) { const n = "obj_" + (o.f || this.t), f = window.ARTE.spr[n]; if (!f || !f[o.n]) return; const x = o.x * T - cam.x, w = f[o.n][2]; if (x + w < -20 || x - w > V.W + 20) return; if (o.topo) spr(n, o.n, x, o.y * T - cam.y, o.vira, { topo: true }); else spr(n, o.n, x, o.y * T - cam.y + 3, o.vira); }
   fundo(cam, t) {
+    if (this.m.nado) return Mar.fundo(cam, t); V.tom = this.m.tom; const F = this.m.fora, X = F ? Math.round(F.x0 * T - cam.x) : 1e9;
+    if (X >= V.W) this.fundo0(cam, t); else if (X <= 0) this.fundo0(cam, t, F.fundo); else { const c = V.c; c.save(); c.beginPath(); c.rect(0, 0, X, V.H); c.clip(); this.fundo0(cam, t); c.restore(); c.save(); c.beginPath(); c.rect(X, 0, V.W - X, V.H); c.clip(); this.fundo0(cam, t, F.fundo); c.restore(); } V.tom = null;
+  }
+  fundo0(cam, t, fora) {
     const c = V.c, m = this.m, fx = (im, v, dy, H) => { if (!im) return; const w = im.width; let x = -((cam.x * v) % w); if (x > 0) x -= w; for (; x < V.W; x += w) c.drawImage(im, Math.round(x), Math.round(dy)); };
-    const mv = Math.max(1, m.h * T - V.H), p = lim(cam.y / mv, 0, 1); const n = this.f1 || "fundo_" + this.t, r = J.relamp; fx(IM[n], .22, -p * 32); if (r > 0 && IM["raio_" + n]) { c.globalAlpha = r > 17 ? 1 : r > 14 ? .2 : r > 8 ? .85 : r / 14; fx(IM["raio_" + n], .22, -p * 32); c.globalAlpha = 1; } if (!this.f1) fx(IM["meio_" + this.t], .5, 6 - p * 26);
+    const mv = Math.max(1, m.h * T - V.H), p = lim(cam.y / mv, 0, 1); const n = fora || this.f1 || "fundo_" + this.t, ar = this.t === "estrada" || !!fora, r = J.relamp, dy = -p * 32 - (fora ? 6 : 0); fx(IMT(n), .22, dy); if (r > 0 && IM["raio_" + n]) { c.globalAlpha = ar ? Math.min(.75, r / 22) : r > 17 ? 1 : r > 14 ? .2 : r > 8 ? .85 : r / 14; fx(IM["raio_" + n], .22, dy); c.globalAlpha = 1; if (ar && r > 6) { const f = window.ARTE.spr.raios[J.raioQ], x = Math.round((.08 + J.raioX * .84) * V.W); c.save(); c.beginPath(); c.rect(0, 0, V.W, (fora ? 78 : 104) - p * 32); c.clip(); c.globalAlpha = r > 14 ? 1 : r / 14; spr("raios", J.raioQ, x, -p * 32 - 6, J.raioX > .5, { topo: true, alfa: c.globalAlpha }); c.restore(); } } if (!this.f1 && !fora) fx(IMT("meio_" + this.t), .5, 6 - p * 26);
   }
   fosso(o, cam) { const c = V.c, x = o.x0 * T - cam.x, w = (o.x1 + 1 - o.x0) * T, y = o.y * T - cam.y; if (x > V.W || x + w < 0) return; const dx = cam.x & 3, dy = cam.y & 3; c.save(); c.translate(-dx, -dy); for (let k = 0; y + k * 8 < V.H; k++) { c.fillStyle = k > 9 ? "#05060c" : xadrez(5 + k, "#05060c"); c.fillRect(x + dx, y + k * 8 + dy, w, 8); } c.restore(); }
-  atras(cam) { for (const o of this.m.objs) if (o.t === "fosso") this.fosso(o, cam); V.sombra = true; for (const o of this.m.objs) if (o.t === "obj" && !o.frente) this.objeto(o, cam); V.sombra = false; }
-  frente(cam) { for (const o of this.m.objs) if (o.t === "obj" && o.frente) this.objeto(o, cam); }
-  repete(n, f, x0, x1, y, cam, alt) { const A = window.ARTE.spr[n], im = IM[n]; if (!A || !im) return; const q = A[f], c = V.c, m2 = 3; let x = Math.max(x0, x0 + Math.floor((cam.x - x0) / (q[2] - m2 * 2)) * (q[2] - m2 * 2)); for (; x < x1 && x - cam.x < V.W; x += q[2] - m2 * 2) { const w = Math.min(q[2] - m2 * 2, x1 - x); c.drawImage(im, q[0] + m2, q[1], w, q[3], Math.round(x - cam.x), Math.round(y - cam.y - (alt || 0)), w, q[3]); } }
+  atras(cam) { V.tom = this.m.tom; for (const o of this.m.objs) if (o.t === "fosso") this.fosso(o, cam); V.sombra = true; for (const o of this.m.objs) if (o.t === "obj" && !o.frente) this.objeto(o, cam); V.sombra = false; V.tom = null; }
+  frente(cam) { V.tom = this.m.tom; for (const o of this.m.objs) if (o.t === "obj" && o.frente) this.objeto(o, cam); V.tom = null; }
+  luzes(cam) { // à noite, os postes acendem
+    if (this.m.fora) { const f = window.ARTE.spr.obj_cais; if (f) for (const o of this.m.objs) { if (o.f !== "cais" || o.n !== 3 && o.n !== 7) continue; const x = o.x * T - cam.x, y = o.y * T - cam.y - f[o.n][3] + 12; if (x < -60 || x > V.W + 60) continue; if (o.n === 3) { halo(x - 12, y, 30, "#ffd078"); halo(x + 12, y, 30, "#ffd078"); } else { const g = (J.t + o.x * 9) % 48; if (g < 30) halo(x + Math.round(Math.cos(g * .21) * 10), y, 14 + (g < 15 ? g : 30 - g), "#ff8a34"); } } return; }
+    const f = window.ARTE.spr["obj_" + this.t]; if (!f) return; if (this.m.acesas) { for (const o of this.m.objs) { const L = o.t === "obj" && !o.f && this.m.acesas[o.n]; if (!L || Math.abs(o.x * T - cam.x - V.W / 2) > V.W / 2 + 110) continue; for (const [dx, dy, r] of L) halo(o.x * T - cam.x + dx, o.y * T - cam.y + 3 + dy, r, "#ffc857"); } return; } if (!this.m.noite) return; for (const o of this.m.objs) { if (o.t !== "obj" || o.n !== 3) continue; const x = o.x * T - cam.x, y = o.y * T - cam.y - f[3][3] + 8; if (x < -60 || x > V.W + 60) continue; halo(x, y, 34); }
+  }
+  repete(n, f, x0, x1, y, cam, alt) { const A = window.ARTE.spr[n], im = IMT(n); if (!A || !im) return; const q = A[f], c = V.c, m2 = 3; let x = Math.max(x0, x0 + Math.floor((cam.x - x0) / (q[2] - m2 * 2)) * (q[2] - m2 * 2)); for (; x < x1 && x - cam.x < V.W; x += q[2] - m2 * 2) { const w = Math.min(q[2] - m2 * 2, x1 - x); c.drawImage(im, q[0] + m2, q[1], w, q[3], Math.round(x - cam.x), Math.round(y - cam.y - (alt || 0)), w, q[3]); } }
   chao(cam) {
     const c = V.c, a = Math.floor(cam.x / this.L), b = Math.floor((cam.x + V.W) / this.L), m = this.m, sy = Math.round(cam.y);
     for (const o of m.objs) {
@@ -166,22 +178,26 @@ class Cenario {
       else if (o.t === "espinho") { const q = window.ARTE.spr.extra; if (q) this.repete("extra", o.osso ? 1 : 0, o.x0 * T, (o.x1 + 1) * T, (o.y + 1) * T + 2, cam, q[o.osso ? 1 : 0][3]); }
     }
     for (let i = Math.max(0, a); i <= b && i * this.L < m.w * T; i++) c.drawImage(this.pedaco(i), Math.round(i * this.L - cam.x), -sy);
-    for (const p of m.plats) this.plataforma(p, cam);
+    V.tom = m.tom; for (const p of m.plats) this.plataforma(p, cam); V.tom = null;
   }
   plataforma(p, cam) {
-    const X = p.x * T - cam.x, W = p.w * T; if (X + W < -8 || X > V.W + 8) return;
-    const q = { selva: 3, usina: 2, rio: 2, caverna: 3, canion: 1, estrada: 3, centro: 0 }[this.t], n = "obj_" + this.t, A = window.ARTE.spr[n], im = IM[n]; if (!A || !im || !A[q]) { V.c.fillStyle = "#765"; V.c.fillRect(X, p.y * T - cam.y, W, 6); return; }
-    if (p.ate == null) { let y = p.y + 1; const cx = Math.floor(p.x + p.w / 2); while (y < this.m.h && this.m.g[this.m.i(cx, y)] !== CHEIO) y++; p.ate = (y - p.y) * T + (SOBRA[this.t] || 0) + 2; }
-    this.tira(im, A[q], X, p.y * T - cam.y - (SOBRA[this.t] || 0), W, p.ate);
+    if (p.arte === "nada") return; const X = p.x * T - cam.x, W = p.w * T; if (X + W < -8 || X > V.W + 8) return;
+    const tm = p.arte || this.t, q = PLAT_Q[tm], n = "obj_" + tm, A = window.ARTE.spr[n], im = IMT(n); if (!A || !im || !A[q]) { V.c.fillStyle = "#765"; V.c.fillRect(X, p.y * T - cam.y, W, 6); return; }
+    if (p.ate == null) { let y = p.y + 1; const cx = Math.floor(p.x + p.w / 2); while (y < this.m.h && this.m.g[this.m.i(cx, y)] !== CHEIO) y++; p.ate = (y - p.y) * T + (SOBRA[tm] || 0) + 2; }
+    this.tira(im, A[q], X, p.y * T - cam.y - (SOBRA[tm] || 0), W, p.ate);
   }
   tira(im, f, X, Y, W, ate) { // peça esticada em 3 partes, com o meio repetido e espelhado
     if (ate && ate < f[3]) f = [f[0], f[1], f[2], ate]; const c = V.c, b = Math.min(Math.floor(f[2] * .28), W >> 1), mi = f[2] - b * 2; X = Math.round(X); Y = Math.round(Y); c.drawImage(im, f[0], f[1], b, f[3], X, Y, b, f[3]);
     let x = X + b, r = W - b * 2, i = 0; while (r > 0) { const w = Math.min(mi, r); c.drawImage(im, f[0] + b, f[1], w, f[3], x, Y, w, f[3]); x += w; r -= w; i++; } c.drawImage(im, f[0] + f[2] - b, f[1], b, f[3], X + W - b, Y, b, f[3]);
   }
   agua(cam, t) {
-    const c = V.c, cor = { caverna: ["#0c2a5a", "#34acce", "#74e8ff"], usina: ["#1f3a1f", "#57ac34", "#ceff57"], rio: ["#0c3444", "#347490", "#aceaea"] }[this.t] || ["#0c3444", "#347490", "#aceaea"];
-    for (const a of this.m.aguas) { const x0 = Math.max(0, Math.round(a.x0 * T - cam.x)), x1 = Math.min(V.W, Math.round((a.x1 + 1) * T - cam.x)), y = Math.round(a.y * T - cam.y) + 5; if (x1 <= x0 || y > V.H) continue; c.globalAlpha = .72; c.fillStyle = cor[0]; c.fillRect(x0, y + 2, x1 - x0, V.H - y); c.globalAlpha = 1; for (let x = x0; x < x1; x += 2) { const wx = x + Math.round(cam.x), o = Math.round(Math.sin(wx * .09 + t * .06) * 1.4 + Math.sin(wx * .031 - t * .035) * 1.2); c.fillStyle = cor[2]; c.fillRect(x, y + o, 2, 1); c.fillStyle = cor[1]; c.fillRect(x, y + o + 1, 2, 2); if (((wx >> 1) * 7 + (t >> 4) * 3) % 23 === 0) { c.fillStyle = cor[1]; c.fillRect(x, y + 9 + (wx * 5 % 17), 4, 1); } } }
+    const c = V.c, base = { caverna: ["#0c2a5a", "#34acce", "#74e8ff"], usina: ["#1f3a1f", "#57ac34", "#ceff57"], rio: ["#0c3444", "#347490", "#aceaea"], vale: ["#24381c", "#577a34", "#a8ce74"], figueira: ["#3a2412", "#74522a", "#ac8a57"] }[this.t] || ["#0c3444", "#347490", "#aceaea"];
+    for (const a of this.m.aguas) { const cor = a.cor || this.m.cor || base, x0 = Math.max(0, Math.round(a.x0 * T - cam.x)), x1 = Math.min(V.W, Math.round((a.x1 + 1) * T - cam.x)), y = Math.round(a.y * T - cam.y) + 5; if (x1 <= x0 || y > V.H) continue; c.globalAlpha = a.raso ? .6 : .72; c.fillStyle = cor[0]; c.fillRect(x0, y + 2, x1 - x0, a.raso ? a.raso - 2 : V.H - y); c.globalAlpha = 1; for (let x = x0; x < x1; x += 2) { const wx = x + Math.round(cam.x), o = Math.round(Math.sin(wx * .09 + t * .06) * 1.4 + Math.sin(wx * .031 - t * .035) * 1.2); c.fillStyle = cor[2]; c.fillRect(x, y + o, 2, 1); c.fillStyle = cor[1]; c.fillRect(x, y + o + 1, 2, 2); if (!a.raso && ((wx >> 1) * 7 + (t >> 4) * 3) % 23 === 0) { c.fillStyle = cor[1]; c.fillRect(x, y + 9 + (wx * 5 % 17), 4, 1); } } }
   }
 }
+const HALOS = {}; function halo(x, y, r, cor) { // luz em pontilhado, como no console
+  const id = r + (cor || ""); let h = HALOS[id]; if (!h) { const [c, k] = novaTela(r * 2, r * 2), B = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]; k.fillStyle = cor || "#ffee90"; for (let b = 0; b < r * 2; b++) for (let a = 0; a < r * 2; a++) { const d = 1 - Math.hypot(a - r, b - r) / r; if (d > 0 && B[(a & 3) + (b & 3) * 4] < d * d * 13) k.fillRect(a, b, 1, 1); } h = HALOS[id] = c; } V.c.drawImage(h, Math.round(x - r), Math.round(y - r));
+}
+const PLAT_Q = { selva: 3, usina: 2, rio: 2, caverna: 3, canion: 1, estrada: 3, centro: 0, vale: 1, avenida: 1, figueira: 1, lagoa: 1, cais: 2, resort: 1 }; // peça da folha de objetos usada como plataforma
 // quantos pixels da arte da plataforma ficam acima da linha de pisar
-const SOBRA = { selva: 4, usina: 2, rio: 2, caverna: 2, canion: 2, centro: 2, estrada: 3 };
+const SOBRA = { cais: 1, resort: 1, vale: 19, avenida: 3, figueira: 4, lagoa: 4, selva: 4, usina: 2, rio: 2, caverna: 2, canion: 2, centro: 2, estrada: 3 };

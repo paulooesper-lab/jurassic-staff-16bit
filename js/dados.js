@@ -46,23 +46,37 @@ const RETRATO = { dyia: 0, andrea: 1, juan: 2, robert: 3, raptor: 4, acu: 5, wul
 
 // pino = posição no mapa da ilha (0..1)
 const FASES = {
-  selva: { nome: P("SELVA", "JUNGLE"), pino: [.16, .56], musica: "selva", dica: window.CELULAR ? P("OS DARDOS FAZEM OS BICHOS DORMIR. SEGURE NOS CIPÓS PARA PASSAR DOS BURACOS.", "DARTS PUT THE ANIMALS TO SLEEP. GRAB THE VINES TO CROSS THE PITS.") : P("MIRE COM O MOUSE E CLIQUE: O DARDO FAZ DORMIR. SEGURE NOS CIPÓS PARA PASSAR DOS BURACOS.", "AIM WITH THE MOUSE AND CLICK: DARTS PUT ANIMALS TO SLEEP. GRAB VINES TO CROSS PITS."), quem: "acu" },
-  usina: { nome: P("USINA", "POWER STATION"), pino: [.21, .3], musica: "usina", dica: P("PASSE PELOS ELETRODOS ENTRE UM CHOQUE E OUTRO. SETA PARA CIMA LIGA AS ALAVANCAS.", "CROSS THE ELECTRODES BETWEEN SHOCKS. PRESS UP TO PULL SWITCHES."), quem: "acu" },
-  rio: { nome: P("RIO", "RIVER"), pino: [.4, .56], musica: "rio", dica: P("PULE AS PEDRAS, ABAIXE NOS GALHOS E PEGUE GASOLINA. SE O DEINOSUCHUS MERGULHAR, FREIE!", "JUMP THE ROCKS, DUCK THE BRANCHES, GRAB FUEL. IF THE DEINOSUCHUS DIVES, BRAKE!"), quem: "wul" },
-  caverna: { nome: P("CAVERNA", "GLOW CAVE"), pino: [.54, .3], musica: "caverna", dica: P("OS PARASSAUROLOFOS BRILHANTES SÃO MANSOS. DÁ PARA ANDAR NAS COSTAS DELES!", "THE GLOWING PARASAUROLOPHUS ARE GENTLE. YOU CAN RIDE ON THEIR BACKS!"), quem: "wul" },
-  canion: { nome: P("CÂNION", "CANYON"), pino: [.81, .27], musica: "canion", dica: P("OS PTERANODONTES MERGULHAM. SE O CHÃO TREMER, SUBA!", "PTERANODONS DIVE. IF THE GROUND SHAKES, CLIMB!"), quem: "acu" },
-  estrada: { nome: P("ESTRADA", "MUD ROAD"), pino: [.77, .54], musica: "fuga", dica: P("O T. REX ESTÁ ATRÁS DE VOCÊ. NÃO PARE POR NADA. LUZ NOS OLHOS DELE AJUDA!", "THE T. REX IS BEHIND YOU. DO NOT STOP. LIGHT IN ITS EYES HELPS!"), quem: "acu" },
-  centro: { nome: P("CENTRO DE VISITANTES", "VISITOR CENTER"), pino: [.79, .75], musica: "centro", dica: P("O HÍBRIDO SE CAMUFLA. ACENDA OS HOLOFOTES PARA ENXERGAR ELE.", "THE HYBRID CAMOUFLAGES ITSELF. TURN ON THE FLOODLIGHTS TO SEE IT."), quem: "wul" }
+  selva: { nome: P("SELVA", "JUNGLE"), pino: [.105, .535], musica: "selva", dica: window.CELULAR ? P("OS DARDOS FAZEM OS BICHOS DORMIR. SEGURE NOS CIPÓS PARA PASSAR DOS BURACOS.", "DARTS PUT THE ANIMALS TO SLEEP. GRAB THE VINES TO CROSS THE PITS.") : P("MIRE COM O MOUSE E CLIQUE: O DARDO FAZ DORMIR. SEGURE NOS CIPÓS PARA PASSAR DOS BURACOS.", "AIM WITH THE MOUSE AND CLICK: DARTS PUT ANIMALS TO SLEEP. GRAB VINES TO CROSS PITS."), quem: "acu" },
+  usina: { nome: P("USINA", "POWER STATION"), pino: [.135, .275], musica: "usina", dica: P("PASSE PELOS ELETRODOS ENTRE UM CHOQUE E OUTRO. SETA PARA CIMA LIGA AS ALAVANCAS.", "CROSS THE ELECTRODES BETWEEN SHOCKS. PRESS UP TO PULL SWITCHES."), quem: "acu" },
+  rio: { nome: P("RIO", "RIVER"), pino: [.3, .5], musica: "rio", dica: P("PULE AS PEDRAS, ABAIXE NOS GALHOS E PEGUE GASOLINA. SE O DEINOSUCHUS MERGULHAR, FREIE!", "JUMP THE ROCKS, DUCK THE BRANCHES, GRAB FUEL. IF THE DEINOSUCHUS DIVES, BRAKE!"), quem: "wul" },
+  caverna: { nome: P("CAVERNA", "GLOW CAVE"), pino: [.46, .25], musica: "caverna", dica: P("OS PARASSAUROLOFOS BRILHANTES SÃO MANSOS. DÁ PARA ANDAR NAS COSTAS DELES!", "THE GLOWING PARASAUROLOPHUS ARE GENTLE. YOU CAN RIDE ON THEIR BACKS!"), quem: "wul" },
+  canion: { nome: P("CÂNION", "CANYON"), pino: [.845, .235], musica: "canion", dica: P("OS PTERANODONTES MERGULHAM. SE O CHÃO TREMER, SUBA!", "PTERANODONS DIVE. IF THE GROUND SHAKES, CLIMB!"), quem: "acu" },
+  estrada: { nome: P("ESTRADA", "MUD ROAD"), pino: [.67, .43], musica: "estrada", dica: P("O T. REX ESTÁ ATRÁS DE VOCÊ. NÃO PARE POR NADA. LUZ NOS OLHOS DELE AJUDA!", "THE T. REX IS BEHIND YOU. DO NOT STOP. LIGHT IN ITS EYES HELPS!"), quem: "acu" },
+  vale: { nome: P("VALE DOS BRAQUIOSSAUROS", "BRACHIOSAURUS VALLEY"), pino: [.29, .2], musica: "vale", dica: P("SUBA NOS PESCOÇOS E NAS COSTAS DOS BRAQUIOSSAUROS. ELES NEM NOTAM VOCÊ!", "CLIMB ON THE NECKS AND BACKS OF THE BRACHIOSAURUS. THEY WILL NOT EVEN NOTICE!"), quem: "wul" },
+  figueira: { nome: P("FIGUEIRA GIGANTE", "GIANT BANYAN"), pino: [.445, .73], musica: "figueira", dica: P("OS TROODONTES CAÇAM EM BANDO E ENXERGAM NO ESCURO. O CAMINHO É POR CIMA, PELOS GALHOS.", "TROODONS HUNT IN PACKS AND SEE IN THE DARK. THE WAY IS UP, THROUGH THE BRANCHES."), quem: "acu" },
+  girosfera: { nome: P("GIROSFERA", "SAFARI SPHERE"), pino: [.635, .22], musica: "girosfera", dica: P("O CERATOPS HÍBRIDO FICOU BRAVO! ROLE, PULE E EMBALE NAS DESCIDAS.", "THE HYBRID CERATOPS IS ANGRY! ROLL, JUMP AND GAIN SPEED DOWNHILL."), quem: "wul" },
+  lagoa: { nome: P("LAGOA DO MOSASSAURO", "MOSASAUR LAGOON"), pino: [.87, .42], musica: "lagoa", dica: P("AS BOLHAS DO FUNDO DÃO AR. NA CORRENTE FORTE, PEGUE CARONA NO ARCHELON!", "BUBBLES FROM THE SEA FLOOR GIVE YOU AIR. IN STRONG CURRENTS, RIDE THE ARCHELON!"), quem: "wul" },
+  avenida: { nome: P("AVENIDA DO PARQUE", "PARK AVENUE"), pino: [.655, .66], musica: "avenida", dica: P("SUBA NO MONOTRILHO PARA PASSAR DA RUA QUEBRADA. OS DODÔS PERDIDOS DÃO SORTE!", "RIDE THE MONORAIL OVER THE BROKEN STREET. LOST DODOS BRING GOOD LUCK!"), quem: "acu" },
+  cacada: { nome: P("CAÇADA NO CAMPO", "FIELD CHASE"), pino: [.69, .12], musica: "cacada", dica: P("CORRA!", "RUN!"), quem: "acu" },
+  arena: { nome: P("ARENA DO CERATOPS", "CERATOPS ARENA"), pino: [.48, .46], musica: "arena", dica: P("CUIDADO!", "WATCH OUT!"), quem: "wul" },
+  resort: { nome: P("RESORT ALAGADO", "FLOODED RESORT"), pino: [.215, .75], musica: "resort", dica: P("O RIO SUBIU E OS BICHOS TOMARAM O RESORT. NUNCA PASSE POR TRÁS DO ESTEGOSSAURO SEM OLHAR A CAUDA!", "THE RIVER ROSE AND THE ANIMALS TOOK OVER THE RESORT. NEVER WALK BEHIND A STEGOSAURUS WITHOUT WATCHING ITS TAIL!"), quem: "wul" },
+  centro: { nome: P("CENTRO DE VISITANTES", "VISITOR CENTER"), pino: [.815, .74], musica: "centro", dica: P("O HÍBRIDO SE CAMUFLA. ACENDA OS HOLOFOTES PARA ENXERGAR ELE.", "THE HYBRID CAMOUFLAGES ITSELF. TURN ON THE FLOODLIGHTS TO SEE IT."), quem: "wul" }
 };
 const CAMPANHA = {
-  ranger: ["selva", "usina", "rio", "caverna", "canion", "estrada", "centro"],
-  raptor: ["usina", "selva", "caverna", "canion", "centro"]
+  ranger: ["selva", "usina", "vale", "rio", "resort", "figueira", "caverna", "girosfera", "canion", "lagoa", "estrada", "avenida", "centro"],
+  raptor: ["usina", "selva", "figueira", "caverna", "cacada", "canion", "arena", "avenida", "centro"]
 };
+const CAMPANHA_2 = { ranger: CAMPANHA.ranger.filter(f => f !== "resort"), raptor: CAMPANHA.raptor }; // ordem das versões 8 e 9
+const CAMPANHA_1 = { ranger: ["selva", "usina", "rio", "caverna", "canion", "estrada", "centro"], raptor: ["usina", "selva", "caverna", "canion", "centro"] }; // ordem até a versão 7: as senhas daquela época continuam valendo
 const DICA_RAPTOR = {
   usina: P("A PORTA ABRIU. CHUTE OS GUARDAS ANTES QUE ELES JOGUEM A REDE.", "THE DOOR IS OPEN. KICK THE GUARDS BEFORE THEY FIRE THE NET."),
   selva: P("CIMA + PULO = PULO MAIS ALTO. MORDA COMPYS PARA MATAR A FOME.", "UP + JUMP = HIGHER JUMP. BITE COMPYS TO BEAT HUNGER."),
   caverna: P("NO ESCURO, QUEM CAÇA É VOCÊ.", "IN THE DARK, YOU ARE THE HUNTER."),
   canion: P("EMPURRE AS PEDRAS EM CIMA DOS GUARDAS.", "PUSH THE ROCKS DOWN ON THE GUARDS."),
+  figueira: P("SUBA PELOS GALHOS: OS GUARDAS VIGIAM O CHÃO.", "CLIMB THE BRANCHES: THE GUARDS ARE WATCHING THE GROUND."),
+  cacada: P("O 6X6 QUER VOCÊ NA REDE. CORRA, PULE E NÃO OLHE PARA TRÁS!", "THE 6X6 WANTS YOU IN A NET. RUN, JUMP AND DO NOT LOOK BACK!"),
+  arena: P("FAÇA O CERATOPS BATER NA CERCA. TONTO, ELE SENTE O CHUTE.", "MAKE THE CERATOPS HIT THE FENCE. WHEN IT IS DIZZY, YOUR KICK WORKS."),
+  avenida: P("À NOITE A AVENIDA É SUA. OS TETOS TAMBÉM.", "AT NIGHT THE AVENUE IS YOURS. SO ARE THE ROOFTOPS."),
   centro: P("O CAIS ESTÁ LOGO ALI. FALTA PASSAR PELO T. REX.", "THE DOCK IS RIGHT THERE. ONLY THE T. REX IS IN THE WAY.")
 };
 
@@ -77,7 +91,7 @@ const CENAS = {
     { img: "cena_intro3", txt: P("RAPTORIOUS SENTE O CHEIRO DO MAR. DO OUTRO LADO DA ILHA TEM UM CAIS. E UM BARCO.", "RAPTORIOUS SMELLS THE SEA. ACROSS THE ISLAND THERE IS A DOCK. AND A BOAT.") }
   ],
   fimR: [
-    { img: "cena_fim_ranger", txt: P("O HÍBRIDO DORME, AS CERCAS VOLTARAM E NINGUÉM SE MACHUCOU.", "THE HYBRID SLEEPS, THE FENCES ARE BACK AND NOBODY GOT HURT.") },
+    { img: "cena_fim_ranger", txt: P("O HÍBRIDO FOI PARAR NO FUNDO DA LAGOA, O T. REX VOLTOU PARA CASA E NENHUM TURISTA SE MACHUCOU.", "THE HYBRID WENT DOWN TO THE BOTTOM OF THE LAGOON, THE T. REX WENT HOME AND NO TOURIST GOT HURT.") },
     { img: "cena_fim_ranger", txt: P("O HELICÓPTERO CHEGOU COM CAFÉ. O TURNO COMEÇA DE NOVO EM VINTE MINUTOS.", "THE HELICOPTER BROUGHT COFFEE. THE NEXT SHIFT STARTS IN TWENTY MINUTES.") }
   ],
   fimD: [
@@ -96,16 +110,18 @@ const CREDITOS = [
 // ---------------------------------------------------------------- senhas (campanha, fase, personagem, dificuldade)
 const LETRAS = "BCDFGHJKLMNPRSTVWXZ23456789";
 const Senha = {
-  fazer(camp, fase, quem, dif) {
-    let n = (camp === "raptor" ? 1 : 0) + 2 * (fase + 8 * (Math.max(0, RANGERS.indexOf(quem)) + 4 * dif)); // < 2*8*4*3 = 192
-    const chk = (n * 7 + 13) % 27, r = (n * 11 + 5) % 27;
-    n = n + 192 * r; // embaralha
-    const d = [(n % 27 + chk) % 27, (Math.floor(n / 27) % 27 + r * 2) % 27, (Math.floor(n / 729) + chk * 3) % 27, r, chk];
-    return d.map(i => LETRAS[i]).join("");
+  fazer(camp, fase, quem, dif, s) {
+    return this.cifra((camp === "raptor" ? 1 : 0) + 2 * (fase + 16 * (Math.max(0, RANGERS.indexOf(quem)) + 4 * dif)), 384, s || 19); // < 2*16*4*3 = 384
+  },
+  v9(camp, fase, quem, dif) { return this.fazer(camp, fase, quem, dif, 16); },
+  antiga(camp, fase, quem, dif) { return this.cifra((camp === "raptor" ? 1 : 0) + 2 * (fase + 8 * (Math.max(0, RANGERS.indexOf(quem)) + 4 * dif)), 192, 13); },
+  cifra(n, tam, s) {
+    const chk = (n * 7 + s) % 27, r = (n * 11 + 5) % 27; n = n + tam * r; // embaralha
+    return [(n % 27 + chk) % 27, (Math.floor(n / 27) % 27 + r * 2) % 27, (Math.floor(n / 729) + chk * 3) % 27, r, chk].map(i => LETRAS[i]).join("");
   },
   ler(s) {
-    for (const camp of ["ranger", "raptor"]) for (let f = 0; f < CAMPANHA[camp].length; f++) for (const q of camp === "raptor" ? ["dyia"] : RANGERS) for (let d = 0; d < 3; d++)
-      if (Senha.fazer(camp, f, q, d) === s) return { camp, fase: f, quem: camp === "raptor" ? "raptor" : q, dif: d };
+    for (const [C, faz] of [[CAMPANHA, "fazer"], [CAMPANHA_2, "v9"], [CAMPANHA_1, "antiga"]]) for (const camp of ["ranger", "raptor"]) for (let f = 0; f < C[camp].length; f++) for (const q of camp === "raptor" ? ["dyia"] : RANGERS) for (let d = 0; d < 3; d++)
+      if (this[faz](camp, f, q, d) === s) return { camp, fase: CAMPANHA[camp].indexOf(C[camp][f]), quem: camp === "raptor" ? "raptor" : q, dif: d };
     return null;
   }
 };

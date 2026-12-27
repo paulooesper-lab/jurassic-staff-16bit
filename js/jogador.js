@@ -84,7 +84,7 @@ class Ranger extends Jogador {
   rodinha() { const M = Ctl.mouse; if (M.roda) { this.trocar(M.roda); M.roda = 0; } }
   trocar(s) { const n = ARMAS.length; for (let i = 1; i <= n; i++) { const a = (this.arma + (s < 0 ? n - i : i)) % n; if (this.muni[a] >= 1) { this.arma = a; this.carga = 0; Som.fx("menu"); J.mostraArma = 90; return; } } }
   atirar(k, ap) {
-    const a = this.arma, id = ARMAS[a].id, corda = this.est === "corda", bote = this.tipo === "bote", px = this.x - (bote ? 30 : 0), y = this.y - (bote ? (this.agachado ? 11 : 20) : this.agachado ? 21 : corda ? 26 : 35), fuga = !!J.mapa.fuga; let cima = k.cima && !corda && !this.agachado;
+    const a = this.arma, id = ARMAS[a].id, corda = this.est === "corda", bote = this.tipo === "bote", px = this.x - (bote ? 30 : 0), y = this.y - (this.nada ? 11 : bote ? (this.agachado ? 11 : 20) : this.agachado ? 21 : corda ? 26 : 35), fuga = !!J.mapa.fuga; let cima = k.cima && !corda && !this.agachado;
     if (this.miraT > 0 && this.dirM) this.dir = this.dirM; else this.dirM = 0; // continua olhando para onde atirou
     if (ap.b) this.rato = !!k.mouse; let M = null; if (this.rato && (ap.b || this.preB > 0 || this.carga > 0)) { M = Ctl.miraMouse(px, y); if (Math.abs(M[0]) > 3) this.dir = this.dirM = Math.sign(M[0]); if (Math.hypot(M[0], M[1]) < 14) M = [this.dir * 60, 0]; cima = M[1] < -Math.abs(M[0]) * .42; }
     const L = M ? Math.hypot(M[0], M[1]) : 1, ux = M ? M[0] / L : 0, uy = M ? M[1] / L : 0, va = fuga ? this.vel : 0; // va: no veículo a mira acompanha a tela

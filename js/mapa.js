@@ -4,7 +4,7 @@ const T = 16;
 const VAZIO = 0, CHEIO = 1, RAMPA = 2, FINO = 3;
 class Mapa {
   constructor(w, h, tema) {
-    this.w = w; this.h = h; this.tema = tema; this.duro = tema === "usina" || tema === "centro";
+    this.w = w; this.h = h; this.tema = tema; this.duro = /^(usina|centro|avenida)$/.test(tema);
     const n = w * h; this.g = new Uint8Array(n); this.hl = new Uint8Array(n); this.hr = new Uint8Array(n);
     this.esc = new Uint8Array(n); this.cip = new Uint8Array(n); this.per = new Uint8Array(n); // 1 espinho, 2 água
     this.plats = []; this.objs = []; this.ents = []; this.aguas = []; this.ini = [3, 10]; this.fim = [w - 4, 10];
@@ -50,7 +50,7 @@ class Mapa {
     m.aguas = this.aguas.map(p => ({ ...p, x0: W - 1 - p.x1, x1: W - 1 - p.x0 }));
     m.objs = this.objs.map(o => { const r = { ...o }; if ("x0" in o) { r.x0 = W - 1 - o.x1; r.x1 = W - 1 - o.x0; } if ("x" in o) r.x = o.t === "obj" ? W - o.x : W - 1 - o.x; if (o.t === "obj") r.vira = !o.vira; return r; });
     m.ents = this.ents.map(e => { const r = { ...e, x: W - e.x }; if ("x0" in e) { r.x0 = W - e.x1; r.x1 = W - e.x0; } if ("dir" in e) r.dir = -e.dir; if ("dx" in e) r.dx = -e.dx; return r; });
-    m.ini = [W - this.fim[0], this.fim[1]]; m.fim = [W - this.ini[0], this.ini[1]];
+    m.ini = [W - this.fim[0], this.fim[1]]; m.fim = [W - this.ini[0], this.ini[1]]; m.tom = this.tom; m.f1 = this.f1;
     return m;
   }
 

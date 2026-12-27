@@ -10,7 +10,7 @@ const Fauna = {
   car: [], gar: [], bol: [], t: 0, prox: 0,
   comecar() {
     const m = J.mapa; this.car = []; this.gar = []; this.bol = []; this.t = 0; this.prox = 90; this.rio = !!m.rio;
-    this.pocas = m.rio || m.tema === "usina" ? [] : m.aguas.filter(a => a.x1 - a.x0 >= 7);
+    this.pocas = m.rio || m.tema === "usina" ? [] : m.aguas.filter(a => a.x1 - a.x0 >= 7 && !a.cor && !a.raso); // no tanque do Mosassauro não sobra peixe
     for (const a of this.pocas) for (let i = 0, n = a.x1 - a.x0 > 12 ? 2 : 1; i < n; i++) this.cardume(sorte(a.x0 + 2, a.x1 - 1) * T, i ? 2 : 0, a);
     if (!m.rio) return;
     for (let i = 0; i < 4; i++) this.cardume(J.cam.x + V.W * (.15 + i * .3), i % PEIXES.length);
