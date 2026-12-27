@@ -5,7 +5,7 @@ Jogo de plataforma em estilo 16-bit que roda no navegador, sem instalar nada.
 - **Jogar no PC:** https://paulooesper-lab.github.io/jurassic-staff-16bit/
 - **Jogar no celular:** https://paulooesper-lab.github.io/jurassic-staff-16bit/celular.html
 
-São duas campanhas: um ranger atravessa a ilha em sete fases, ou um raptor foge em cinco. Ninguém se machuca: as armas só fazem os dinossauros dormir. Em português e inglês.
+São duas campanhas: um ranger atravessa a ilha em treze fases, ou um raptor foge em nove. Ninguém se machuca: as armas só fazem os dinossauros dormir. Em português e inglês.
 
 ![Tela de título](img/tela/titulo.png)
 
@@ -27,7 +27,7 @@ No PC também dá para mirar e atirar com o mouse, ou usar um controle de videog
 - Artes: ChatGPT
 - Música e código: Claude
 
-As vozes dos dinossauros são misturas de gravações reais de animais, com tom e velocidade alterados:
+A trilha tribal é toda sintetizada no próprio navegador, sem gravações. As vozes dos dinossauros são misturas de gravações reais de animais, com tom e velocidade alterados:
 
 | Gravação | Autor | Licença |
 |---|---|---|
