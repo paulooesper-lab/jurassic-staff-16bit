@@ -18,13 +18,13 @@ const Toque = (() => {
   }
   function mexe(e) { const d = dedos.get(e.pointerId); if (!d) return; e.preventDefault(); if (d.z === "d") direcional(e.clientX, e.clientY); else if (d.z === "b" && !(d.k && d.k.length > 1)) { const k = botaoEm(e.clientX, e.clientY); if (k && (!d.k || d.k[0] !== k)) { d.k = [k]; vib(); atualiza(); } } }
   function sobe(e) { const d = dedos.get(e.pointerId); if (!d) return; dedos.delete(e.pointerId); if (d.z === "d") { zera("esq", "dir", "cima", "baixo"); dir.dataset.v = ""; } else if (d.z === "b") atualiza(); else Ctl.toque.st = 0; }
-  function tamanho() { document.body.dataset.botao = OPC.botao; ajustar(); }
+  function tamanho() { document.body.dataset.botao = OPC.botao; ajustar(); Segura.rotulo(); }
   function iniciar() {
     dir = el("dir"); letras = { a: el("bA"), b: el("bB"), c: el("bC") };
     for (const z of document.querySelectorAll("[data-zona]")) { z.addEventListener("pointerdown", desce); z.addEventListener("pointermove", mexe); for (const n of ["pointerup", "pointercancel", "lostpointercapture"]) z.addEventListener(n, sobe); }
     document.addEventListener("contextmenu", e => e.preventDefault()); document.addEventListener("gesturestart", e => e.preventDefault()); document.addEventListener("touchmove", e => e.preventDefault(), { passive: false }); let ult = 0; document.addEventListener("touchend", e => { const n = Date.now(); if (n - ult < 320) e.preventDefault(); ult = n; }, { passive: false });
     addEventListener("blur", () => { dedos.clear(); atualiza(); }); window.aoOpcao = tamanho; window.aoTrocarTela = t => { document.body.dataset.tela = t; const ab = el("bAB"); if (ab) ab.hidden = !(t === "jogo" && J.camp === "raptor"); }; tamanho();
-    const tc = el("cheia"); if (tc) { const f = document.documentElement.requestFullscreen; if (!f || matchMedia("(display-mode: fullscreen), (display-mode: standalone)").matches) tc.hidden = true; else tc.addEventListener("click", () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen({ navigationUI: "hide" }).then(() => { try { screen.orientation.lock("landscape").catch(() => {}); } catch (e) {} }).catch(() => { tc.hidden = true; }); }); }
+    const tc = el("cheia"); if (tc) { const f = document.documentElement.requestFullscreen; if (!f || matchMedia("(display-mode: fullscreen), (display-mode: standalone)").matches) tc.hidden = true; else tc.addEventListener("click", () => Segura.botao()); }
   }
   return { iniciar };
 })();

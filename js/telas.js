@@ -87,7 +87,7 @@ const Jogo = {
   },
   t_jogo(a, c) {
     if (a.st && !J.fimT && !J.mortoT) { this.pausado = !this.pausado; this.sel = 0; Som.fx("menu"); a.st = 0; } if (!this.pausado) { J.passo(); if (this.tela === "jogo") J.desenhar(); return; }
-    J.desenhar(); c.fillStyle = xadrez(9, "#04060f"); c.fillRect(0, 0, V.W, V.H); caixa(V.W / 2 - 84, 50, 168, 118, "#080c20"); txt(TX.pausa, V.W / 2, 62, "ouro", 1, "c"); this.menu([[TX.continuar, null, () => { this.pausado = false; }], [TX.recomecar, null, () => { this.jogar(); }], [TX.opcoes, null, () => { this.guardaJ = 1; this.pausado = true; this.tela = "opJogo"; this.sel = 0; }], [TX.sair, null, () => { this.pausado = false; this.ir("menu"); Som.musica("titulo"); }]], 84, 20);
+    J.desenhar(); c.fillStyle = xadrez(9, "#04060f"); c.fillRect(0, 0, V.W, V.H); caixa(V.W / 2 - 84, 50, 168, 118, "#080c20"); txt(TX.pausa, V.W / 2, 62, "ouro", 1, "c"); if (this.sel !== 3) this.sairT = 0; this.menu([[TX.continuar, null, () => { this.pausado = false; }], [TX.recomecar, null, () => { this.jogar(); }], [TX.opcoes, null, () => { this.guardaJ = 1; this.pausado = true; this.tela = "opJogo"; this.sel = 0; }], [this.sairT ? P("SAIR MESMO?", "REALLY QUIT?") : TX.sair, null, () => { if (!this.sairT) { this.sairT = 1; return; } if (window.aoSair) window.aoSair(); this.pausado = false; this.ir("menu"); Som.musica("titulo"); }]], 84, 20);
   },
   t_opJogo(a, c) { this.volta = "jogo"; const ir = this.ir; this.ir = () => { this.ir = ir; this.tela = "jogo"; this.sel = 0; }; this.t_opcoes(); this.ir = ir; },
   t_completa(a, c) {
