@@ -54,7 +54,16 @@ class Bicho extends Corpo {
   ve(d, dy) { const j = J.jog; return j.est !== "morto" && Math.abs(j.x - this.x) < d && Math.abs(j.y - this.y) < (dy || 60) && !(j.quem === "raptor" && j.agachado && Math.abs(j.x - this.x) > 60 && this.humano); }
   toca(mx, topo, fundo) { const j = J.jog; return Math.abs(j.x - this.x) < mx + j.mw && j.y > this.y - topo && j.y - j.alt < this.y - (fundo || 0); }
   beira(d, dist) { const m = J.mapa, x = this.x + d * (this.mw + (dist || 4)); return m.piso(x, this.y - 12, this.y + 22, true, true) == null || m.celula(m.per, x, this.y - 2) || m.celula(m.per, x, this.y + 6) === 2; }
-  ronda(v) { if (this.parede || (this.chao && this.beira(this.dir)) || Math.abs(this.x + this.dir * 4 - this.ini) > this.raioR) { this.dir *= -1; this.pausa = 40 + Math.random() * 60; } if (this.pausa > 0) { this.pausa--; this.vx = 0; } else this.vx = this.dir * v; this.grav(); this.an += Math.abs(this.vx) * .05; }
+  // olha para o alvo sem tremer: só vira quando ele passou mesmo para o outro lado e se já faz um tempinho da última virada
+  encara(dx, folga) { const d = Math.sign(dx), q = J.t - this.virou; if (d && d !== this.dir && Math.abs(dx) >= (folga == null ? Math.min(16, 4 + this.mw * .4) : folga) && !(q >= 0 && q < 24)) { this.dir = d; this.virou = J.t; } return this.dir; }
+  meiaVolta() { const q = J.t - this.virou; if (q >= 0 && q < 40) return; this.dir *= -1; this.virou = J.t; } // bateu ou chegou no limite
+  ronda(v) { // passeia em volta de casa: vira uma vez, para um pouco e segue (se virasse durante a pausa, tremia de um lado para o outro)
+    const d = this.x - (this.centro == null ? this.ini : this.centro), longe = Math.abs(d) > this.raioR, fora = longe && Math.sign(d) === this.dir;
+    if (this.pausa > 0) { this.pausa--; this.vx = 0; }
+    else if (this.parede || fora || (this.chao && this.beira(this.dir))) { this.vx = 0; const q = J.t - this.virou; if (q >= 0 && q < 24) return this.grav(); if (longe && !fora) this.centro = this.x; this.dir *= -1; this.virou = J.t; this.pausa = 40 + Math.random() * 60; } // não consegue voltar para casa: passeia por aqui mesmo
+    else this.vx = this.dir * v;
+    this.grav(); this.an += Math.abs(this.vx) * .05;
+  }
   isca(d) { const s = J.isca; if (!s || !s.pousou || Math.abs(s.x - this.x) > (d || 200) || Math.abs(s.y - this.y) > 90) return false; const dx = s.x - this.x; if (Math.abs(dx) < this.mw + 8) { this.vx = 0; this.comendo = 10; s.mordidas = (s.mordidas || 0) + .3; } else { this.dir = Math.sign(dx); this.vx = this.dir * 1.6; if (this.chao && (this.parede || this.beira(this.dir))) this.vx = 0; } this.grav(); this.an += Math.abs(this.vx) * .06; return true; }
   ponto(n, q, c, v, o) { const p = this.pisca > 0 && this.pisca & 1 ? "#ffffff" : null; spr(n, q, this.x - c.x, this.y - c.y, v == null ? this.dir < 0 : v, p ? Object.assign({ tinta: p }, o || {}) : o); if (this.tonto > 40 && !this.dorme) spr("fx", 5, this.x - c.x + this.dir * (this.mw * .5), this.y - c.y - this.alt + 6 + Math.sin(this.t * .2) * 2, (this.t >> 3) & 1, { esc: .6 }); if (this.redeT > 0) spr("fx", 11, this.x - c.x, this.y - c.y + 5, false, { alfa: .9, esc: Math.max(1, this.mw / 16) }); }
 }
@@ -67,7 +76,7 @@ class Compy extends Bicho {
     if (this.base()) return; if (this.fuga > 0) { this.fuga--; this.vx = this.dir * 2.6; this.grav(); this.an += .3; return; }
     this.comendo = Math.max(0, (this.comendo || 0) - 1); if (this.isca(260)) return; const dx = j.x - this.x;
     if (this.ve(150, 70)) {
-      if (this.t % 70 === 0) Som.fx("compy", .3); this.dir = Math.sign(dx) || 1; if (this.chao) { this.vx = this.dir * this.vel; if (this.beira(this.dir)) this.vx = 0; if (this.parede) this.vy = -4.6; if (Math.abs(dx) < 46 && this.t % 34 === 0) { this.vy = -3.6; this.vx = this.dir * 2.8; this.salto = true; } } this.grav(); this.an += Math.abs(this.vx) * .09;
+      if (this.t % 70 === 0) Som.fx("compy", .3); this.encara(dx); if (this.chao) { this.vx = this.dir * this.vel; if (this.beira(this.dir)) this.vx = 0; if (this.parede) this.vy = -4.6; if (Math.abs(dx) < 46 && this.t % 34 === 0) { this.vy = -3.6; this.vx = this.dir * 2.8; this.salto = true; } } this.grav(); this.an += Math.abs(this.vx) * .09;
       if (this.toca(4, 16) && !this.chao && j.inv <= 0 && j.est !== "morto" && !J.fimT && j.grudados < 3) { this.preso = true; this.px = -j.dir * sorte(1, 6); this.py = sorte(4, 18); j.grudados++; this.dir = j.dir; }
     } else this.ronda(.8);
   }
@@ -81,14 +90,14 @@ class RaptorN extends Bicho {
   get fo() { return 1; } get v1() { return "raptor"; } get v2() { return "raptor2"; }
   passo() {
     if (this.base()) return; const j = J.jog, dx = j.x - this.x, v = DIFI[J.dif].vel * this.calma; if (this.bravo > 0) this.bravo--;
-    if (this.est === "prepara") { this.vx = 0; this.dir = Math.sign(dx) || 1; this.grav(); if (this.t > 26 / v) { this.est = "salta"; this.t = 0; this.vy = -4.4; this.vx = lim(dx / 30, -4.2, 4.2); this.dir = Math.sign(this.vx) || this.dir; this.chao = false; Som.fx(this.v2); } return; }
+    if (this.est === "prepara") { this.vx = 0; this.encara(dx); this.grav(); if (this.t > 26 / v) { this.est = "salta"; this.t = 0; this.vy = -4.4; this.vx = lim(dx / 30, -4.2, 4.2); this.dir = Math.sign(this.vx) || this.dir; this.chao = false; Som.fx(this.v2); } return; }
     if (this.est === "salta") { this.grav(); if (this.toca(16, 34) && this.t < 60) { if (j.ferir(16 * this.fo, this.x, true)) { this.vx *= -.4; } } if (this.chao && this.t > 4) { this.est = "volta"; this.t = 0; } return; }
     if (this.est === "volta") { this.vx = 0; this.grav(); if (this.t > 34 / v) this.est = "ronda"; return; }
     if (this.est === "morde") { this.vx = 0; this.grav(); if (this.t === 9 && this.toca(34, 36)) j.ferir(14 * this.fo, this.x); if (this.t > 28) this.est = "ronda"; return; }
     if (this.comendo = Math.max(0, (this.comendo || 0) - 1), this.isca(120)) return;
     if (this.ve(this.bravo ? 260 : 165, 74)) {
-      if (!this.viu) { this.viu = true; Som.fx(this.v1, 1); this.ruge = 22; } if (this.ruge > 0) { this.ruge--; this.vx = 0; this.dir = Math.sign(dx) || 1; this.grav(); return; }
-      this.dir = Math.sign(dx) || 1; const a = Math.abs(dx); if (a < 44 && Math.abs(j.y - this.y) < 30) { this.est = "morde"; this.t = 0; Som.fx("morde", .3); return; } if (a < 112 && this.chao && this.t % 50 < 2) { this.est = "prepara"; this.t = 0; return; }
+      if (!this.viu) { this.viu = true; Som.fx(this.v1, 1); this.ruge = 22; } if (this.ruge > 0) { this.ruge--; this.vx = 0; this.encara(dx); this.grav(); return; }
+      this.encara(dx); const a = Math.abs(dx); if (a < 44 && Math.abs(j.y - this.y) < 30) { this.est = "morde"; this.t = 0; Som.fx("morde", .3); return; } if (a < 112 && this.chao && this.t % 50 < 2) { this.est = "prepara"; this.t = 0; return; }
       this.vx = this.dir * 2 * v; if (this.chao && this.beira(this.dir)) { if (J.mapa.piso(this.x + this.dir * 80, this.y - 60, this.y + 60, true, true) != null && Math.abs(dx) > 40) { this.vy = -5; this.vx = this.dir * 3; } else this.vx = 0; } if (this.parede && this.chao) this.vy = -5.8; this.grav(); this.an += Math.abs(this.vx) * .07;
     } else { if (this.t % 400 === 0) this.viu = false; this.ronda(1); }
   }
@@ -99,7 +108,7 @@ class Paqui extends Bicho {
   constructor(x, y) { super(x, y, 17, 38, 4); this.raioR = 60; }
   passo() {
     if (this.base()) return; const j = J.jog, dx = j.x - this.x, v = DIFI[J.dif].vel;
-    if (this.est === "cisca") { this.vx = 0; this.dir = Math.sign(dx) || this.dir; this.grav(); if (this.t % 16 === 0) J.fx(14, this.x - this.dir * 14, this.y - 2); if (this.t > 46 / v) { this.est = "carga"; this.t = 0; Som.fx("paqui"); } return; }
+    if (this.est === "cisca") { this.vx = 0; this.encara(dx); this.grav(); if (this.t % 16 === 0) J.fx(14, this.x - this.dir * 14, this.y - 2); if (this.t > 46 / v) { this.est = "carga"; this.t = 0; Som.fx("paqui"); } return; }
     if (this.est === "carga") { this.vx = this.dir * 3.7 * v; this.grav(); this.an += .3; if (this.t % 9 === 0) J.fx(14, this.x - this.dir * 18, this.y - 2); if (this.toca(18, 38) && j.est !== "dor") { if (j.ferir(22, this.x, true)) { this.est = "ronda"; this.t = 0; } } for (const e of J.ents) if (e.empurrao && Math.abs(e.x - this.x) < 30 && Math.abs(e.y - this.y) < 20) e.empurrao(this.dir * 2.5); if (this.parede) { this.est = "ronda"; this.tonto = 170; this.vx = -this.dir * 2; this.vy = -2; J.trem(6); Som.fx("pedra"); return; } if (this.t > 90 || (this.chao && this.beira(this.dir, 10))) { this.est = "ronda"; this.t = 0; this.vx = 0; } return; }
     if (this.ve(170, 44) && this.t > 40) { this.est = "cisca"; this.t = 0; return; } this.ronda(.6);
   }
@@ -113,7 +122,7 @@ class Terizino extends Bicho {
     if (this.est === "ergue") { this.vx = 0; this.grav(); if (this.t === 4) Som.fx("terizino"); if (this.t > 34) { this.est = "corta"; this.t = 0; } return; }
     if (this.est === "corta") { this.vx = this.t < 6 ? this.dir * 3 : 0; this.grav(); if (this.t === 4) { J.trem(5); Som.fx("chute"); } if (this.t < 12 && j.dir != null && Math.abs(j.x - (this.x + this.dir * 40)) < 44 && j.y > this.y - 70 && j.y - j.alt < this.y) j.ferir(28, this.x, true); if (this.t > 46) { this.est = "ronda"; this.t = 0; } return; }
     this.comendo = Math.max(0, (this.comendo || 0) - 1); if (this.isca(220)) return;
-    if (this.ve(170, 90)) { this.dir = Math.sign(dx) || 1; this.vx = Math.abs(dx) > 62 ? this.dir * .85 : 0; if (this.chao && this.beira(this.dir)) this.vx = 0; this.grav(); this.an += Math.abs(this.vx) * .06; if (Math.abs(dx) < 78 && this.t > 40) { this.est = "ergue"; this.t = 0; } } else this.ronda(.5);
+    if (this.ve(170, 90)) { this.encara(dx); this.vx = Math.abs(dx) > 62 ? this.dir * .85 : 0; if (this.chao && this.beira(this.dir)) this.vx = 0; this.grav(); this.an += Math.abs(this.vx) * .06; if (Math.abs(dx) < 78 && this.t > 40) { this.est = "ergue"; this.t = 0; } } else this.ronda(.5);
   }
   desenhar(c) { let q; if (this.dorme > 0) q = 7; else if (this.tonto > 0) q = 6; else if (this.est === "ergue") q = 4; else if (this.est === "corta") q = 5; else q = Math.abs(this.vx) > .1 ? 1 + (Math.floor(this.an * 2) % 3) : 0; this.ponto("terizino", q, c); }
 }
@@ -134,7 +143,7 @@ class Libelula extends Bicho {
   constructor(x, y) { super(x, y, 9, 12, 1); this.y0 = y; this.raioR = 60; }
   passo() {
     this.t++; if (this.pisca > 0) this.pisca--; const j = J.jog; if (this.dorme > 0 || this.tonto > 0) { if (this.dorme > 0) this.dorme--; else this.tonto--; this.vy = Math.min(4, this.vy + .15); this.mover(J.mapa, null); if (!this.dorme && !this.tonto) { this.vy = 0; this.est = "ronda"; } return; }
-    if (this.ve(120, 90)) { this.dir = Math.sign(j.x - this.x) || 1; const f = this.t % 110 < 26 ? 2.6 : .45, a = Math.atan2(j.y - 26 - this.y, j.x - this.x); if (this.t % 110 === 1) Som.fx("inseto", .2); this.x += Math.cos(a) * f; this.y += Math.sin(a) * f + Math.sin(this.t * .2) * .5; if (this.toca(8, 12) && j.ferir(8, this.x)) this.t = 27; } else { this.x += Math.sin(this.t * .02) * .8; this.y += (this.y0 - this.y) * .02 + Math.sin(this.t * .11) * .5; }
+    if (this.ve(120, 90)) { this.encara(j.x - this.x); const f = this.t % 110 < 26 ? 2.6 : .45, a = Math.atan2(j.y - 26 - this.y, j.x - this.x); if (this.t % 110 === 1) Som.fx("inseto", .2); this.x += Math.cos(a) * f; this.y += Math.sin(a) * f + Math.sin(this.t * .2) * .5; if (this.toca(8, 12) && j.ferir(8, this.x)) this.t = 27; } else { this.x += Math.sin(this.t * .02) * .8; this.y += (this.y0 - this.y) * .02 + Math.sin(this.t * .11) * .5; }
   }
   desenhar(c) { this.ponto("gali", this.dorme || this.tonto ? 7 : [4, 5, 6, 5][(this.t >> 1) & 3], c, null, { esc: .55 }); }
 }
@@ -184,9 +193,9 @@ class Guarda extends Bicho {
   zangar() { this.viu = true; }
   passo() {
     if (this.base()) return; const j = J.jog, dx = j.x - this.x, v = DIFI[J.dif].vel;
-    if (this.est === "mira") { this.vx = 0; this.grav(); this.baixo = j.y - j.alt / 2 > this.y - 22; if (this.t < 14) this.dir = Math.sign(dx) || 1; if (this.t === Math.round(38 / v)) { const y = this.y - (this.baixo ? 24 : 36); if (this.gas && Math.random() < .4) J.novo(new GasG(this.x + this.dir * 12, y, this.dir * lim(Math.abs(dx) / 40, 1.5, 4), -3.6)); else J.novo(new RedeV(this.x + this.dir * 22, y, this.dir * 4.4, -.5, false)); Som.fx("rede"); this.atirou = 8; } if (this.t > 66 / v) { this.est = "ronda"; this.t = 0; } return; }
+    if (this.est === "mira") { this.vx = 0; this.grav(); this.baixo = j.y - j.alt / 2 > this.y - 22; if (this.t < 14) this.encara(dx); if (this.t === Math.round(38 / v)) { const y = this.y - (this.baixo ? 24 : 36); if (this.gas && Math.random() < .4) J.novo(new GasG(this.x + this.dir * 12, y, this.dir * lim(Math.abs(dx) / 40, 1.5, 4), -3.6)); else J.novo(new RedeV(this.x + this.dir * 22, y, this.dir * 4.4, -.5, false)); Som.fx("rede"); this.atirou = 8; } if (this.t > 66 / v) { this.est = "ronda"; this.t = 0; } return; }
     if (this.atirou > 0) this.atirou--; if (this.est === "foge") { this.vx = this.dir * 2.4; this.grav(); this.an += .2; if (this.t > 60 || this.parede || this.beira(this.dir)) { this.est = "ronda"; this.t = 0; } return; }
-    if (this.ve(this.viu ? 240 : 170, 80) && (this.viu || Math.sign(dx) === this.dir || Math.abs(dx) < 50)) { if (!this.viu) { this.viu = true; this.susto = 24; Som.fx("guarda"); this.vy = -1.5; } if (this.susto > 0) { this.susto--; this.vx = 0; this.dir = Math.sign(dx) || 1; this.grav(); return; } if (Math.abs(dx) < 40 && Math.random() < .02) { this.est = "foge"; this.t = 0; this.dir = -Math.sign(dx) || 1; return; } if (this.t > 46) { this.est = "mira"; this.t = 0; return; } this.vx = 0; this.dir = Math.sign(dx) || 1; this.grav(); return; }
+    if (this.ve(this.viu ? 240 : 170, 80) && (this.viu || Math.sign(dx) === this.dir || Math.abs(dx) < 50)) { if (!this.viu) { this.viu = true; this.susto = 24; Som.fx("guarda"); this.vy = -1.5; } if (this.susto > 0) { this.susto--; this.vx = 0; this.encara(dx); this.grav(); return; } if (Math.abs(dx) < 40 && Math.random() < .02) { this.est = "foge"; this.t = 0; this.dir = -Math.sign(dx) || 1; return; } if (this.t > 46) { this.est = "mira"; this.t = 0; return; } this.vx = 0; this.encara(dx); this.grav(); return; }
     if (this.fixo) { this.vx = 0; this.grav(); } else this.ronda(.8);
   }
   desenhar(c) { let q; if (this.caido || this.dorme > 0) q = this.chao ? 14 : 13; else if (this.tonto > 0) q = this.chao ? 12 : 13; else if (this.est === "mira") q = this.t > 34 && this.t < 44 ? (this.baixo ? 11 : 10) : this.baixo ? 11 : 9; else if (this.est === "foge") q = 15; else if (this.susto > 0) q = 12; else q = Math.abs(this.vx) > .1 ? Math.floor(this.an * 2.4) % 8 : 8; this.ponto("acu", q, c); if (this.caido && this.t % 90 < 60 && Math.abs(J.jog.x - this.x) < 200) spr("fx", 5, this.x - c.x, this.y - c.y - 26, (this.t >> 3) & 1, { esc: .55 }); }

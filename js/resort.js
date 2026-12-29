@@ -35,8 +35,8 @@ class Micro extends Bicho { // o azul é medroso e abre caminho; o vermelho é v
   passo() {
     if (this.base()) return; const j = J.jog, dx = j.x - this.x, d = Math.sign(dx) || 1; if (this.raiva > 0) this.raiva--;
     if (this.est === "foge") { if (!this.corre(this.vel)) { this.est = "encolhe"; this.t = 0; } else if (this.t > 100) this.est = "ronda"; return; }
-    if (this.est === "encolhe") { this.vx = 0; this.dir = d; this.grav(); if (this.t > 50) { this.est = "foge"; this.t = 60; this.dir = d; } return; }
-    if (this.est === "mira") { this.vx = 0; this.dir = d; this.grav(); if (this.t > 24) { this.est = "cabeca"; this.t = 0; Som.fx("micro", .15); } return; }
+    if (this.est === "encolhe") { this.vx = 0; this.encara(dx); this.grav(); if (this.t > 50) { this.est = "foge"; this.t = 60; this.dir = d; } return; }
+    if (this.est === "mira") { this.vx = 0; this.encara(dx); this.grav(); if (this.t > 24) { this.est = "cabeca"; this.t = 0; Som.fx("micro", .15); } return; }
     if (this.est === "cabeca") { const foi = this.corre(this.vel * 1.12 * DIFI[J.dif].vel); if (Math.abs(dx) < 34 && this.chao && this.t > 4) { this.vy = -2.6; this.chao = false; } if (this.toca(5, 16) && j.est !== "morto") { if (j.ferir(7, this.x)) Som.fx("chute", .2); this.raiva = 110; this.dir = -d; this.est = "foge"; this.t = 50; this.vy = -3; return; } if (!foi || this.t > 90) { this.est = "ronda"; this.raiva = 60; } return; }
     this.comendo = Math.max(0, (this.comendo || 0) - 1); if (this.isca(200)) return;
     if (this.ve(this.verm ? 150 : 92, 60)) { if (!this.verm) { Som.fx("micro", .4); for (const e of J.ents) if (e instanceof Micro && !e.verm && !e.fora && e.est === "ronda" && Math.abs(e.x - this.x) < 130) e.susto(-d); return; } if (this.raiva <= 0) { this.est = "mira"; this.t = 0; Som.fx("micro", .3); return; } }
